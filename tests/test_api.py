@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """API contract tests using FastAPI's in-process TestClient."""
 
 import pytest

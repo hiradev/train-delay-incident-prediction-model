@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Preprocessing / feature engineering assertions (Task 4v)."""
 
 import numpy as np

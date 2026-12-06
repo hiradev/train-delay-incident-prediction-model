@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // "What would change the score?": four small charts, each varying one input of the stop.
 import { $, hh, num, pct } from "./util.js";
 import { S } from "./state.js";

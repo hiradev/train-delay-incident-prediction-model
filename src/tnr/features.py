@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Feature engineering and preprocessing (Task 3).
 
 Everything here is a scikit-learn transformer, so it can be placed inside a

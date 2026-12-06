@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """End-to-end training pipeline (Task 4).
 
 Run from the project root:
@@ -25,6 +26,7 @@ import json
 import platform
 import time
 from datetime import datetime
+from typing import cast
 
 import pandas as pd
 import sklearn
@@ -48,7 +50,7 @@ def make_run_id() -> str:
 # ---------------------------------------------------------------------------
 # Step 1: data
 # ---------------------------------------------------------------------------
-def load_and_split():
+def load_and_split() -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
     """Load, validate, clean and split. Also used by the notebook, tests and scripts.
 
     The split is stratified (same incident rate in train and test) and seeded,
@@ -58,7 +60,10 @@ def load_and_split():
     data.validate_schema(raw)
     df = data.clean(raw)
     X, y = data.split_xy(df)
-    return train_test_split(X, y, test_size=config.TEST_SIZE, stratify=y, random_state=config.RANDOM_STATE)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=config.TEST_SIZE, stratify=y, random_state=config.RANDOM_STATE)
+    return (cast(pd.DataFrame, X_train), cast(pd.DataFrame, X_test),
+            cast(pd.Series, y_train), cast(pd.Series, y_test))
 
 
 def prepare_data():

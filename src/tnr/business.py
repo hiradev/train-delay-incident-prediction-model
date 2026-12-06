@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Business cost model and decision threshold (Task 5v).
 
 The brief gives one number, £250 per minute of delay. The other three are

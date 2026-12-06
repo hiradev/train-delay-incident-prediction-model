@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Data ingestion, validation, quality analysis and cleaning (Task 1).
 
 Functions here operate on the *raw* data frame. Anything that learns from the
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from typing import Literal, cast, overload
 
 import numpy as np
 import pandas as pd
@@ -130,6 +132,10 @@ def inconsistency_report(df: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Cleaning (Task 1v): consistency fixes and outlier handling on raw values
 # ---------------------------------------------------------------------------
+@overload
+def clean(df: pd.DataFrame, return_log: Literal[False] = False, drop_duplicates: bool = True) -> pd.DataFrame: ...
+@overload
+def clean(df: pd.DataFrame, return_log: Literal[True], drop_duplicates: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]: ...
 def clean(df: pd.DataFrame, return_log: bool = False, drop_duplicates: bool = True):
     """Apply deterministic, row-level cleaning rules.
 
@@ -158,7 +164,7 @@ def clean(df: pd.DataFrame, return_log: bool = False, drop_duplicates: bool = Tr
         if col in df.columns:
             mask = df[col].isin(config.STATION_CODE_FIXES)
             df[col] = df[col].replace(config.STATION_CODE_FIXES)
-            log.append({"step": f"standardise station codes in {col}", "rows_changed": int(mask.sum()),
+            log.append({"step": f"standardise station codes in {col}", "rows_changed": int(mask.to_numpy().sum()),
                         "detail": str(config.STATION_CODE_FIXES)})
 
     if {"temp", "temp_min", "temp_max"}.issubset(df.columns):
@@ -179,9 +185,16 @@ def clean(df: pd.DataFrame, return_log: bool = False, drop_duplicates: bool = Tr
     return (df, pd.DataFrame(log)) if return_log else df
 
 
-def split_xy(df: pd.DataFrame):
+def split_xy(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     """Separate features and target."""
-    return df.drop(columns=[config.TARGET]), df[config.TARGET]
+    return df.drop(columns=[config.TARGET]), cast(pd.Series, df[config.TARGET])
+
+
+def to_records(df: pd.DataFrame) -> list[dict]:
+    """Rows as JSON-ready dicts (missing values become None), the format /predict expects."""
+    cols = [c for c in config.INPUT_COLUMNS if c in df.columns]
+    out = df[cols].astype(object)
+    return [{k: (None if pd.isna(v) else v) for k, v in row.items()} for _, row in out.iterrows()]
 
 
 def summary_statistics(df: pd.DataFrame):

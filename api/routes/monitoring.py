@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Monitoring endpoints (Task 5vii): operational health and data drift."""
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ MIN_WINDOW = 50  # PSI on fewer rows is too noisy to mean anything
 def summary():
     """Request volume, latency and score statistics compared with training."""
     log = prediction_log.read(prediction_log_path())
-    return prediction_log.operational_summary(log, service.profile)
+    return prediction_log.operational_summary(log, service.reference_profile)
 
 
 @router.get("/drift")
@@ -27,7 +28,7 @@ def drift_report(last_n: int = Query(1000, ge=MIN_WINDOW, le=100000)):
     if len(log) < MIN_WINDOW:
         raise HTTPException(status_code=400, detail=f"Need at least {MIN_WINDOW} logged predictions to measure drift")
     recent = log.tail(last_n)
-    report = drift.drift_report(service.profile, recent, recent["probability"])
+    report = drift.drift_report(service.reference_profile, recent, recent["probability"])
     return {
         "window_size": int(len(recent)),
         "overall_status": drift.overall_status(report),

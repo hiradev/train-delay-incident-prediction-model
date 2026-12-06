@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Simulate live traffic against the API and produce a monitoring report (Task 5vii).
 
 Two phases are sent to the deployed model:
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-from tnr import config, evaluate, monitoring  # noqa: E402
+from tnr import config, data, evaluate, monitoring  # noqa: E402
 
 REPORT_DIR = ROOT / "reports" / "monitoring"
 
@@ -42,9 +43,7 @@ def make_drifted(df: pd.DataFrame, seed: int = config.RANDOM_STATE) -> pd.DataFr
 
 
 def to_records(df: pd.DataFrame) -> list[dict]:
-    cols = config.INPUT_COLUMNS
-    out = df[cols].astype(object).where(df[cols].notna(), None)
-    return out.to_dict(orient="records")
+    return data.to_records(df)
 
 
 def send(client, df: pd.DataFrame, batch: int = 200) -> pd.DataFrame:

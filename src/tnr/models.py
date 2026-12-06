@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Candidate models and their hyperparameter search spaces (Tasks 4ii and 4iv).
 
 Two model families are compared:

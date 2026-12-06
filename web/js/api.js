@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // Thin wrapper around fetch: JSON in, JSON out, readable error messages.
 export async function api(path, opts = {}) {
   const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });

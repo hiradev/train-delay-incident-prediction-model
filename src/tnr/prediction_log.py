@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """The prediction log: every live prediction, one JSON object per line (Task 5vii).
 
 The API appends to logs/predictions.jsonl; the monitoring endpoints and

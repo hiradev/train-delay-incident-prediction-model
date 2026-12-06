@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Input schema checks and cleaning assertions (Task 4v)."""
 
 import numpy as np

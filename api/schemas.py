@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Request and response shapes for the API (Task 5vi).
 
 Pydantic checks every request before it reaches the model: an out-of-range

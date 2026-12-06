@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 /* TNR incident risk web app: entry point.
    Talks only to this service's own API: /health, /insights, /what-if,
    /monitoring/*, /demo/*. Charts are drawn with D3 (self-hosted in /static/vendor).

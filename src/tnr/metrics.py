@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Classification metrics used everywhere in the project (Task 5).
 
 Accuracy is reported but NOT used for decisions: with 85% negatives, a model
@@ -22,8 +23,11 @@ from sklearn.metrics import (
 CV_METRICS = ["accuracy", "precision", "recall", "f1", "roc_auc", "avg_precision", "brier"]
 
 
-def flags(proba, threshold: float) -> np.ndarray:
-    """Turn probabilities into 0/1 alerts: 1 when the score reaches the threshold."""
+def flags(proba, threshold) -> np.ndarray:
+    """Turn probabilities into 0/1 alerts: 1 when the score reaches the threshold.
+
+    threshold is one number, or one number per row (per-station thresholds).
+    """
     return (np.asarray(proba) >= threshold).astype(int)
 
 

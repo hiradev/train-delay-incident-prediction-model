@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """HTTP endpoints, grouped by purpose.
 
     predictions.py   GET /health, GET /model-info, POST /predict      (the core service)

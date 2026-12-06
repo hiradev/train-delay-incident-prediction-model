@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Precompute the chart data the web app shows (artefacts/insights.json).
 
 The web app must not retrain anything or read the 18 MB raw file on a small
@@ -20,7 +21,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tnr import business, config, explain, fairness, registry  # noqa: E402
+from tnr import business, config, data, explain, fairness, registry  # noqa: E402
 from tnr.train import load_and_split  # noqa: E402
 
 OUT = config.ARTEFACTS_DIR / "insights.json"
@@ -44,9 +45,7 @@ def r(x, n=4):
 
 
 def records(df: pd.DataFrame) -> list[dict]:
-    cols = config.INPUT_COLUMNS
-    out = df[cols].astype(object).where(df[cols].notna(), None)
-    return out.to_dict(orient="records")
+    return data.to_records(df)
 
 
 def main():

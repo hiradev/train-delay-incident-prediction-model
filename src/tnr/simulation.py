@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Synthetic "storm" traffic for the monitoring demo (Task 5vii).
 
 Used by scripts/simulate_traffic.py and the web app's "Send storm stops"

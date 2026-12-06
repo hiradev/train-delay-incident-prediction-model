@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // Live monitoring panel: replay demo traffic, show operational facts and the drift chart.
 import { $, $$, fname, num, pct } from "./util.js";
 import { api } from "./api.js";

@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """One import point for model monitoring (Task 5vii).
 
 The code lives in three focused modules:

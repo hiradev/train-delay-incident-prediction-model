@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Central configuration for the TNR incident prediction project.
 
 Every path, random seed, feature list and business assumption lives here so

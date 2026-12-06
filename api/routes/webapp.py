@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Endpoints used by the web app in web/: the page itself, chart data, what-if and the demo buttons."""
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ import numpy as np
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
-from tnr import config, prediction_log
+from tnr import data, prediction_log
 from tnr.simulation import make_storm_traffic
 
 from ..schemas import StopRecord, WhatIfRequest
@@ -55,9 +56,7 @@ def demo_traffic(scenario: Literal["normal", "storm"] = "normal", n: int = Query
     rows = service.holdout().sample(n)
     if scenario == "storm":
         rows = make_storm_traffic(rows)
-    cols = config.INPUT_COLUMNS
-    recs = rows[cols].astype(object).where(rows[cols].notna(), None).to_dict(orient="records")
-    result = service.predict([StopRecord(**r) for r in recs])  # same path as POST /predict, so it is logged
+    result = service.predict([StopRecord(**r) for r in data.to_records(rows)])  # same path as POST /predict, so it is logged
     probs = [p.probability for p in result.predictions]
     return {"scenario": scenario, "n": n, "mean_score": round(float(np.mean(probs)), 4),
             "flag_rate": round(float(np.mean([p.prediction for p in result.predictions])), 4)}

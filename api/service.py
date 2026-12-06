@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """The loaded production model and everything the routes need from it.
 
 One ModelService object (`service`, at the bottom) is created when the
@@ -52,7 +53,7 @@ def records_to_frame(records: list[StopRecord] | list[dict]) -> pd.DataFrame:
     df = pd.DataFrame(rows)
     for col, kind in config.RAW_SCHEMA.items():
         if col in df and kind == "float":
-            df[col] = pd.to_numeric(df[col], errors="coerce").astype(float)  # None -> NaN
+            df[col] = df[col].astype(float)  # None (e.g. a missing dwell time) becomes NaN
     data.validate_schema(df, require_target=False)
     return data.clean(df, drop_duplicates=False)
 
@@ -75,6 +76,20 @@ class ModelService:
         self.insights = json.loads(INSIGHTS_FILE.read_text()) if INSIGHTS_FILE.exists() else None
 
     @property
+    def model(self):
+        """The fitted pipeline. Fails clearly if used before load() (i.e. outside the running API)."""
+        if self.pipeline is None:
+            raise RuntimeError("Model not loaded: start the API with uvicorn api.app:app")
+        return self.pipeline
+
+    @property
+    def reference_profile(self) -> dict:
+        """Training-time distributions the drift checks compare against."""
+        if self.profile is None:
+            raise RuntimeError("Reference profile not loaded: start the API with uvicorn api.app:app")
+        return self.profile
+
+    @property
     def version(self) -> str:
         return self.metadata["version"]
 
@@ -87,7 +102,7 @@ class ModelService:
     # ------------------------------------------------------------------ scoring
     def score(self, frame: pd.DataFrame) -> list[float]:
         """Incident probabilities for an already prepared (cleaned) table."""
-        return [float(p) for p in self.pipeline.predict_proba(frame)[:, 1]]
+        return [float(p) for p in self.model.predict_proba(frame)[:, 1]]
 
     def predict(self, records: list[StopRecord]) -> PredictResponse:
         """Score records, attach risk band and action, and log every prediction for monitoring."""

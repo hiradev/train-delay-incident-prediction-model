@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """FastAPI deployment package.
 
     app.py        creates the FastAPI app and plugs in the routes

@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """The core service: health check, model details and predictions."""
 
 from __future__ import annotations

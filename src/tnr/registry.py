@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Very small model registry: versioned artefacts plus a JSON pointer (Task 4vi).
 
 Every training run writes, per model:

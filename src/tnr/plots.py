@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Every chart in the report (Tasks 5iii and 6i), in one place.
 
 Each function draws one matplotlib figure, saves it as a PNG in

@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """FastAPI service for the deployed TNR incident model (Tasks 5vi and 5vii).
 
 Start it from the project root:

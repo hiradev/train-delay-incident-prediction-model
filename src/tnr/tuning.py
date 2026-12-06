@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Hyperparameter search and cross-validation (Tasks 4ii and 4iii).
 
 Both steps use stratified folds, so every fold keeps the ~15% incident rate
@@ -24,12 +25,13 @@ def tune(spec: dict, X, y, quick: bool = False):
     retrained on all of X (search.best_estimator_).
     """
     cv = StratifiedKFold(2 if quick else config.TUNING_CV_FOLDS, shuffle=True, random_state=config.RANDOM_STATE)
-    common = dict(scoring="average_precision", cv=cv, refit=True, n_jobs=1, return_train_score=True)
     if spec["search"] == "grid":
-        search = GridSearchCV(spec["pipeline"], spec["space"], **common)
+        search = GridSearchCV(spec["pipeline"], spec["space"], scoring="average_precision", cv=cv,
+                              refit=True, n_jobs=1, return_train_score=True)
     else:
         search = RandomizedSearchCV(spec["pipeline"], spec["space"], n_iter=3 if quick else spec["n_iter"],
-                                    random_state=config.RANDOM_STATE, **common)
+                                    random_state=config.RANDOM_STATE, scoring="average_precision", cv=cv,
+                                    refit=True, n_jobs=1, return_train_score=True)
     search.fit(X, y)
     return search
 

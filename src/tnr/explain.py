@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Model explanation: which inputs matter (Task 5iv).
 
 Permutation importance shuffles one raw input column at a time and measures

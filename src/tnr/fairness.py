@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Fairness audit: performance by station (Task 6i, Week 11 "evaluate by subgroup").
 
 There are no personal attributes in the data, so the question is whether every

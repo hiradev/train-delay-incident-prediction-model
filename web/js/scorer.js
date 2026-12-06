@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // The stop scorer: the input form, presets, calling /what-if, and the big result panel.
 import { $, $$, DAYS, MONTHS, T, hh, partOfDay, pct, reduceMotion } from "./util.js";
 import { api } from "./api.js";

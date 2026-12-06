@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // Drawing helpers shared by the charts: tooltip, hatch pattern, chart frame, rounded bars, data tables.
 import { $ } from "./util.js";
 

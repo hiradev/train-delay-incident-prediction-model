@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """What-if analysis for the web app: change one input, keep the rest, rescore.
 
 For one stop we build four small grids (passenger load, dwell time, hour of
@@ -53,7 +54,7 @@ def what_if(service: ModelService, record: StopRecord) -> dict:
     hours = np.arange(24)
     hour = _repeat(base, 24)
     hour["location_hour"] = hours
-    hour["location_part_of_day"] = [part_of_day(h) for h in hours]
+    hour["location_part_of_day"] = [part_of_day(int(h)) for h in hours]
 
     # 4) The same stop at every station
     station = _repeat(base, len(STATIONS))

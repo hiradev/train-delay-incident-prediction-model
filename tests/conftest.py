@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Shared fixtures: a small sample of the real data so tests run in seconds."""
 
 import sys

@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // The East Coast line map: one circle per station, sized by stops and shaded by incident rate.
 import { $, num, pct } from "./util.js";
 import { S } from "./state.js";

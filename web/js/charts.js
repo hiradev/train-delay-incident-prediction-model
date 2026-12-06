@@ -1,3 +1,4 @@
+/* Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod. */
 // "How the model behaves": headline facts, hourly risk, threshold curve, importance, fairness, model table.
 import { $, fname, gbp, hh, num, pct } from "./util.js";
 import { S } from "./state.js";

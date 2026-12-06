@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Drift detection with the Population Stability Index (Task 5vii).
 
 At training time we save a reference profile: how each monitored input and
@@ -75,7 +76,7 @@ def load_profile(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 # PSI
 # ---------------------------------------------------------------------------
-def psi(expected: np.ndarray, actual: np.ndarray) -> float:
+def psi(expected, actual) -> float:
     """Population Stability Index between two lists of bin proportions."""
     expected = np.clip(np.asarray(expected, dtype=float), EPS, None)
     actual = np.clip(np.asarray(actual, dtype=float), EPS, None)

@@ -1,3 +1,4 @@
+# Generated with Claude (Anthropic) and reviewed by N.W. Hirusha Chamod.
 """Model output shape and value checks (Task 4v)."""
 
 import numpy as np
