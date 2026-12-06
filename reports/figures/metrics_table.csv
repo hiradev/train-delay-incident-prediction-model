@@ -1,0 +1,8 @@
+model,set,avg_precision,roc_auc,accuracy,brier,precision,recall,f1,threshold
+baseline,5-fold CV (train),0.1461,0.5,0.8539,0.1248,,,,
+logistic_regression,5-fold CV (train),0.331,0.7208,0.6743,0.2108,0.2539,0.6339,0.3626,0.5
+logistic_regression,test @ 0.5,0.3368,0.725,0.6778,0.2095,0.2585,0.6451,0.3691,0.5
+logistic_regression,test @ cost-optimal,0.3368,0.725,0.844,0.2095,0.435,0.2255,0.297,0.73
+random_forest,5-fold CV (train),0.3796,0.7548,0.7783,0.1613,0.3302,0.5024,0.3984,0.5
+random_forest,test @ 0.5,0.3986,0.7682,0.7824,0.1601,0.3434,0.5366,0.4188,0.5
+random_forest,test @ cost-optimal,0.3986,0.7682,0.8446,0.1601,0.4555,0.3238,0.3785,0.59

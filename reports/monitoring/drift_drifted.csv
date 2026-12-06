@@ -1,0 +1,16 @@
+feature,type,psi,ref_missing_rate,current_missing_rate,status,reason
+wind_speed,numeric,7.059551314217148,0.0,0.0,ALERT,distribution shift (PSI)
+weather_main,categorical,2.7951158679840358,,,ALERT,distribution shift (PSI)
+rain_1h,numeric,1.4436365955184476,0.0,0.0,ALERT,distribution shift (PSI)
+dwell_time,numeric,0.0028606735809232555,0.07932698317457937,0.359,ALERT,missing-rate jump
+off_train_forecast,numeric,0.21164174616243986,0.0,0.0,WARNING,distribution shift (PSI)
+prediction_score,model_output,0.19096190984308542,,,WARNING,distribution shift (PSI)
+on_train_forecast,numeric,0.18714194956621497,0.0,0.0,WARNING,distribution shift (PSI)
+off_train_bookings,numeric,0.16100631000798427,0.0,0.0,WARNING,distribution shift (PSI)
+on_train_bookings,numeric,0.1437697847511677,0.0,0.0,WARNING,distribution shift (PSI)
+day,categorical,0.013637556354557458,,,OK,
+location_hour,numeric,0.01042517994220354,0.0,0.0,OK,
+location,categorical,0.009276525901658483,,,OK,
+humidity,numeric,0.005802508315710692,0.0,0.0,OK,
+temp,numeric,0.005451298427749072,0.0,0.0,OK,
+train_route_id,categorical,0.005339157300602184,,,OK,

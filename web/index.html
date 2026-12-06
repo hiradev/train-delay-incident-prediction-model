@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TNR incident risk</title>
+  <meta name="description" content="Score a train stop on the East Coast line for avoidable incident risk, and see how the model behaves.">
+  <link rel="preload" href="/static/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#score">Skip to the risk scorer</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="#" aria-label="TNR incident risk, back to top">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#000"/><circle cx="14" cy="14" r="6" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+      <span>TNR incident risk</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#score">Score a stop</a>
+      <a href="#behaviour">How it behaves</a>
+      <a href="#monitoring">Monitoring</a>
+      <a href="/docs">API</a>
+    </nav>
+    <p class="status" id="status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Connecting to the model</span></p>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-head">
+    <h1 id="hero-title">Where will the next avoidable delay start?</h1>
+    <p class="lede">A Random Forest trained on <span data-fill="n_rows">99,998</span> train calls on the East Coast line scores each stop for incident risk, so station control can put staff where they save the most. Every delay minute costs about £250.</p>
+    </div>
+
+    <figure class="linemap" aria-labelledby="map-cap">
+      <div id="linemap" class="linemap-canvas"></div>
+      <figcaption id="map-cap" class="linemap-key">
+        <span class="key-item"><svg width="74" height="16" aria-hidden="true"><defs><linearGradient id="kg"><stop offset="0" stop-color="#e3e3e3"/><stop offset="1" stop-color="#000"/></linearGradient></defs><rect y="4" width="74" height="8" rx="4" fill="url(#kg)" stroke="#000" stroke-width="1"/></svg>Darker means more incidents per stop</span>
+        <span class="key-item"><svg width="40" height="16" aria-hidden="true"><circle cx="6" cy="8" r="4" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="27" cy="8" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/></svg>Larger means busier</span>
+        <span class="key-item key-hint">Select a station to score a stop there</span>
+      </figcaption>
+    </figure>
+
+    <dl class="facts" id="facts">
+      <div><dt>Stops flagged</dt><dd data-fact="flag">10%</dd></div>
+      <div><dt>Flags that are real incidents</dt><dd data-fact="precision">46%</dd></div>
+      <div><dt>Incidents caught</dt><dd data-fact="recall">1 in 3</dd></div>
+      <div><dt>Net saving per 1,000 stops</dt><dd data-fact="saving">£8,072</dd></div>
+    </dl>
+    <p class="footnote">Figures are from 20,000 held-out stops the model never saw. The saving assumes 4 delay minutes per incident, £150 per intervention and half the delay avoided.</p>
+  </section>
+
+  <section id="score" class="band" aria-labelledby="score-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="score-title">Score a stop</h2>
+        <p>Start from a real stop the model has not seen, then change anything. The score updates as you type.</p>
+      </div>
+
+      <div class="presets" role="group" aria-label="Example stops">
+        <button type="button" class="chip" data-preset="quiet">Quiet morning at Wakefield</button>
+        <button type="button" class="chip" data-preset="midday">Lunchtime at York</button>
+        <button type="button" class="chip" data-preset="busy">Evening peak at Leeds</button>
+      </div>
+
+      <div class="scorer">
+        <form id="stop-form" class="stop-form" novalidate>
+          <fieldset>
+            <legend>Where and when</legend>
+            <label class="field"><span>Station</span><select name="location" id="f-location"></select></label>
+            <label class="field field-range"><span>Hour of day <output id="hour-out">12:00</output></span>
+              <input type="range" name="location_hour" min="0" max="23" step="1" value="12"></label>
+            <div class="row2">
+              <label class="field"><span>Day</span><select name="day"></select></label>
+              <label class="field"><span>Month</span><select name="month"></select></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Passengers</legend>
+            <div class="row2">
+              <label class="field"><span>Boarding forecast</span><input type="number" name="on_train_forecast" min="0" step="1" inputmode="numeric"></label>
+              <label class="field"><span>Alighting forecast</span><input type="number" name="off_train_forecast" min="0" step="1" inputmode="numeric"></label>
+              <label class="field"><span>Boarding bookings</span><input type="number" name="on_train_bookings" min="0" step="1" inputmode="numeric"></label>
+              <label class="field"><span>Alighting bookings</span><input type="number" name="off_train_bookings" min="0" step="1" inputmode="numeric"></label>
+            </div>
+            <div class="row2 dwell-row">
+              <label class="field"><span>Dwell time (minutes)</span><input type="number" name="dwell_time" min="0" max="120" step="0.5" inputmode="decimal"></label>
+              <label class="check"><input type="checkbox" id="dwell-unknown"><span>Dwell time not recorded</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Weather</legend>
+            <div class="row2">
+              <label class="field"><span>Conditions</span><select name="weather_main"></select></label>
+              <label class="field"><span>Temperature (°C)</span><input type="number" name="temp" min="-30" max="45" step="0.5" inputmode="decimal"></label>
+              <label class="field"><span>Wind (m/s)</span><input type="number" name="wind_speed" min="0" max="80" step="0.5" inputmode="decimal"></label>
+              <label class="field"><span>Rain (mm per hour)</span><input type="number" name="rain_1h" min="0" step="0.1" inputmode="decimal"></label>
+            </div>
+          </fieldset>
+
+          <details class="more">
+            <summary>Train and service details</summary>
+            <div class="row2">
+              <label class="field"><span>Origin</span><select name="origin"></select></label>
+              <label class="field"><span>Destination</span><select name="dest"></select></label>
+              <label class="field"><span>Route</span><select name="train_route_id"></select></label>
+              <label class="field"><span>Service number</span><input type="number" name="train_service" min="0" step="1" inputmode="numeric"></label>
+              <label class="field"><span>Humidity (%)</span><input type="number" name="humidity" min="0" max="100" step="1" inputmode="numeric"></label>
+              <label class="field"><span>Pressure (hPa)</span><input type="number" name="pressure" min="900" max="1100" step="1" inputmode="numeric"></label>
+            </div>
+          </details>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+
+        <div class="side">
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <p class="result-label">Chance of an avoidable incident</p>
+          <p class="result-value"><span id="prob">..</span><span class="pct">%</span></p>
+          <p class="result-band" id="band"><span class="band-glyph" aria-hidden="true"></span><span id="band-text">Scoring</span></p>
+          <p class="result-context" id="context"></p>
+          <div id="ruler" class="ruler" aria-hidden="true"></div>
+        </div>
+        <div class="whatif">
+        <div class="section-sub">
+          <h3>What would change the score?</h3>
+          <p>Each chart moves one input and keeps the rest of this stop as it is. The dot is the stop as entered; above the dashed line it would be flagged.</p>
+        </div>
+        <div class="smalls">
+          <figure class="small"><figcaption>Passenger load<span>boarding and alighting forecast</span></figcaption><div id="wi-load" class="chart"></div></figure>
+          <figure class="small"><figcaption>Dwell time<span>minutes at the platform</span></figcaption><div id="wi-dwell" class="chart"></div></figure>
+          <figure class="small"><figcaption>Hour of day<span>same stop, different time</span></figcaption><div id="wi-hour" class="chart"></div></figure>
+          <figure class="small"><figcaption>Station<span>same stop, different place</span></figcaption><div id="wi-station" class="chart"></div></figure>
+        </div>
+      </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="behaviour" class="wrap section" aria-labelledby="behaviour-title">
+    <div class="section-head">
+      <h2 id="behaviour-title">How the model behaves</h2>
+      <p>What it learned from two years of stops, how the alert threshold was chosen, and who it protects least.</p>
+    </div>
+
+    <div class="grid2">
+      <figure class="panel">
+        <figcaption><h3>Risk rises through the working day</h3><p>Share of stops with an incident, by hour. Black bars are above the network average; outlined bars come from fewer than 500 stops.</p></figcaption>
+        <div id="ch-hour" class="chart"></div>
+        <details class="data"><summary>Show the data</summary><div data-table="hour"></div></details>
+      </figure>
+
+      <figure class="panel">
+        <figcaption><h3>Choosing when to raise an alert</h3><p>Net saving per 1,000 stops at each threshold, on training data only. The model alerts at the peak.</p></figcaption>
+        <div id="ch-threshold" class="chart"></div>
+        <details class="data"><summary>Show the data</summary><div data-table="threshold"></div></details>
+      </figure>
+
+      <figure class="panel">
+        <figcaption><h3>What drives the score</h3><p>How much average precision drops when one input is shuffled. Crowding and place matter most; weather barely registers.</p></figcaption>
+        <div id="ch-importance" class="chart"></div>
+        <details class="data"><summary>Show the data</summary><div data-table="importance"></div></details>
+      </figure>
+
+      <figure class="panel">
+        <figcaption><h3>Who gets protected</h3><p>Share of each station's incidents that are flagged. One threshold favours busy stations; a 20% floor lifts the rest.</p></figcaption>
+        <div id="ch-fairness" class="chart"></div>
+        <details class="data"><summary>Show the data</summary><div data-table="fairness"></div></details>
+      </figure>
+    </div>
+
+    <figure class="panel panel-wide">
+      <figcaption><h3>Two models, one choice</h3><p>Both models were tuned and cross-validated the same way. The forest ranks stops better and saves more, at the cost of being harder to explain.</p></figcaption>
+      <div class="table-wrap"><table class="models" id="models"></table></div>
+    </figure>
+  </section>
+
+  <section id="monitoring" class="band" aria-labelledby="mon-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="mon-title">Live monitoring</h2>
+        <p>Every prediction is logged. Replay unseen stops to see how the service spots drift: normal traffic should stay quiet, a storm on a busy day should not.</p>
+      </div>
+
+      <div class="mon-controls" role="group" aria-label="Demo traffic">
+        <button type="button" class="btn" data-traffic="normal">Send 300 normal stops</button>
+        <button type="button" class="btn btn-ink" data-traffic="storm">Send 300 storm stops</button>
+        <button type="button" class="btn btn-quiet" id="reset-log">Clear the log</button>
+      </div>
+
+      <div class="mon-grid">
+        <div class="mon-summary">
+          <p class="mon-status" id="mon-status" role="status"></p>
+          <dl class="mon-facts" id="mon-facts"></dl>
+          <p class="footnote">The free server forgets its log when it restarts, so the log starts empty after a quiet spell.</p>
+        </div>
+        <figure class="panel mon-chart">
+          <figcaption><h3>Drift in the last 300 requests</h3><p>Population stability index for each input against training data. Above 0.10 is a warning, above 0.25 an alert.</p></figcaption>
+          <div id="ch-drift" class="chart"></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>TNR incident risk model, 7DATA001W Machine Learning in Practice coursework. Predictions support staff decisions; they do not replace them.</p>
+    <p><a href="/docs">API documentation</a><a href="/model-info">Model card (JSON)</a></p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="/static/vendor/d3.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

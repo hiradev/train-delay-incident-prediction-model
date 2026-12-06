@@ -1,0 +1,19 @@
+# Pinned so the saved model artefacts load exactly as trained
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy>=1.13
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+# Deployment
+fastapi==0.162.5
+uvicorn==0.54.0
+pydantic==2.13.5
+httpx>=0.27
+requests>=2.31
+# Notebook and tests
+jupyter
+ipykernel
+nbformat
+pytest>=8

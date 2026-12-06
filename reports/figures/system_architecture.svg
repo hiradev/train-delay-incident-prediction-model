@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1075" viewBox="0 0 1600 1075" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="a-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/></marker>
+<marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker>
+<marker id="a-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a78b8"/></marker>
+<marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9822b"/></marker>
+<marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1075" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="30" y="42" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#1f2933" text-anchor="start">TNR Train Delay Incident Prediction: System Architecture</text>
+<text x="30" y="66" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">7DATA001W Case Study 2. Offline training pipeline, versioned artefacts, FastAPI serving and drift monitoring, all built on one shared Python package (src/tnr).</text>
+<rect x="20" y="85" width="1560" height="440" rx="14" fill="#eef4fb" stroke="#2a78b8" stroke-width="1.5"/>
+<text x="38" y="108" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#2a78b8" text-anchor="start">OFFLINE  |  Training pipeline</text>
+<text x="272" y="108" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">run: python -m tnr.train</text>
+<rect x="40" y="125" width="215" height="385" rx="10" fill="#ffffff" stroke="#2a78b8" stroke-width="2"/>
+<path d="M40,135 a10,10 0 0 1 10,-10 h195 a10,10 0 0 1 10,10 v32 h-215 z" fill="#2a78b8"/>
+<circle cx="60" cy="146" r="12" fill="#ffffff"/>
+<text x="60" y="151" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="middle">1</text>
+<text x="80" y="152" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Data source</text>
+<text x="52" y="187" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">data/raw/</text>
+<circle cx="56" cy="205" r="2.5" fill="#2a78b8"/>
+<text x="65" y="209" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">TNR_Data.csv</text>
+<circle cx="56" cy="224" r="2.5" fill="#2a78b8"/>
+<text x="65" y="228" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">99,998 rows x 32 cols</text>
+<circle cx="56" cy="243" r="2.5" fill="#2a78b8"/>
+<text x="65" y="247" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">operations + weather</text>
+<text x="65" y="266" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">+ calendar features</text>
+<circle cx="56" cy="289" r="2.5" fill="#2a78b8"/>
+<text x="65" y="293" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Target: is_incident</text>
+<text x="65" y="312" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">14.6% positive</text>
+<circle cx="56" cy="335" r="2.5" fill="#2a78b8"/>
+<text x="65" y="339" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">dwell_time 7.9% missing</text>
+<rect x="285" y="125" width="255" height="385" rx="10" fill="#ffffff" stroke="#2a78b8" stroke-width="2"/>
+<path d="M285,135 a10,10 0 0 1 10,-10 h235 a10,10 0 0 1 10,10 v32 h-255 z" fill="#2a78b8"/>
+<circle cx="305" cy="146" r="12" fill="#ffffff"/>
+<text x="305" y="151" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="middle">2</text>
+<text x="325" y="152" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Ingest and clean</text>
+<text x="297" y="187" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">src/tnr/data.py</text>
+<circle cx="301" cy="205" r="2.5" fill="#2a78b8"/>
+<text x="310" y="209" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">load_raw() + MD5 data hash</text>
+<circle cx="301" cy="224" r="2.5" fill="#2a78b8"/>
+<text x="310" y="228" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">validate_schema()</text>
+<text x="310" y="247" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">columns and dtypes</text>
+<circle cx="301" cy="262" r="2.5" fill="#2a78b8"/>
+<text x="310" y="266" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Quality report</text>
+<text x="310" y="285" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">missing, duplicates,</text>
+<text x="310" y="304" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">inconsistencies</text>
+<circle cx="301" cy="319" r="2.5" fill="#2a78b8"/>
+<text x="310" y="323" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">clean() (rule based)</text>
+<text x="310" y="342" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">drop index column</text>
+<text x="310" y="361" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">ST NEOTS / HUNTINGDN</text>
+<text x="310" y="380" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">to CRS codes</text>
+<text x="310" y="399" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">974 corrupted temps</text>
+<text x="310" y="418" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">to midpoint(min, max)</text>
+<text x="310" y="437" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">target to 0/1</text>
+<rect x="570" y="125" width="320" height="385" rx="10" fill="#ffffff" stroke="#2a78b8" stroke-width="2"/>
+<path d="M570,135 a10,10 0 0 1 10,-10 h300 a10,10 0 0 1 10,10 v32 h-320 z" fill="#2a78b8"/>
+<circle cx="590" cy="146" r="12" fill="#ffffff"/>
+<text x="590" y="151" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="middle">3</text>
+<text x="610" y="152" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">scikit-learn Pipeline</text>
+<text x="582" y="187" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">features.py + models.py (fitted on train folds only)</text>
+<rect x="582" y="199" width="296" height="80" rx="7" fill="#ffffff" stroke="#2a78b8" stroke-width="1.2"/>
+<text x="592" y="218" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="start">a. FeatureEngineer (stateless)</text>
+<text x="592" y="236" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">sin/cos month + hour, day_num, is_weekend</text>
+<text x="592" y="252" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">load_per_dwell_min, booking_gap, is_peak</text>
+<text x="592" y="268" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">adverse_weather; drop 9 columns</text>
+<rect x="582" y="287" width="296" height="46" rx="7" fill="#ffffff" stroke="#2a78b8" stroke-width="1.2"/>
+<text x="592" y="306" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="start">b. Winsorizer</text>
+<text x="592" y="324" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">clip loads at 1st / 99th percentile</text>
+<rect x="582" y="341" width="296" height="80" rx="7" fill="#ffffff" stroke="#2a78b8" stroke-width="1.2"/>
+<text x="592" y="360" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="start">c. ColumnTransformer (187 features)</text>
+<text x="592" y="378" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">num: median impute + indicator, scale</text>
+<text x="592" y="394" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">cat: mode impute, one-hot</text>
+<text x="592" y="410" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">(rare &lt; 30 grouped, unseen ignored)</text>
+<rect x="582" y="429" width="296" height="64" rx="7" fill="#ffffff" stroke="#2a78b8" stroke-width="1.2"/>
+<text x="592" y="448" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="start">d. Classifier (class weighted)</text>
+<text x="592" y="466" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">LogisticRegression (L1 / L2)</text>
+<text x="592" y="482" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">RandomForest  (deployed)</text>
+<path d="M730.0,279 L730.0,287" fill="none" stroke="#2a78b8" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<path d="M730.0,333 L730.0,341" fill="none" stroke="#2a78b8" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<path d="M730.0,421 L730.0,429" fill="none" stroke="#2a78b8" stroke-width="1.5" marker-end="url(#a-blue)"/>
+<rect x="920" y="125" width="315" height="385" rx="10" fill="#ffffff" stroke="#2a78b8" stroke-width="2"/>
+<path d="M920,135 a10,10 0 0 1 10,-10 h295 a10,10 0 0 1 10,10 v32 h-315 z" fill="#2a78b8"/>
+<circle cx="940" cy="146" r="12" fill="#ffffff"/>
+<text x="940" y="151" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="middle">4</text>
+<text x="960" y="152" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Train, tune, evaluate</text>
+<text x="932" y="187" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">src/tnr/train.py + evaluate.py</text>
+<circle cx="936" cy="205" r="2.5" fill="#2a78b8"/>
+<text x="945" y="209" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Stratified 80 / 20 train / test split</text>
+<circle cx="936" cy="224" r="2.5" fill="#2a78b8"/>
+<text x="945" y="228" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Tuning on train, scored on AP</text>
+<text x="945" y="247" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">LR: GridSearchCV (8 configs)</text>
+<text x="945" y="266" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">RF: RandomizedSearchCV (10)</text>
+<circle cx="936" cy="281" r="2.5" fill="#2a78b8"/>
+<text x="945" y="285" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">5-fold stratified CV + OOF scores</text>
+<circle cx="936" cy="300" r="2.5" fill="#2a78b8"/>
+<text x="945" y="304" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Cost-optimal threshold from OOF</text>
+<text x="945" y="323" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">(£250 / delay minute model)</text>
+<circle cx="936" cy="338" r="2.5" fill="#2a78b8"/>
+<text x="945" y="342" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Select by mean CV AP (RF)</text>
+<circle cx="936" cy="357" r="2.5" fill="#2a78b8"/>
+<text x="945" y="361" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">One final hold-out test evaluation</text>
+<circle cx="936" cy="376" r="2.5" fill="#2a78b8"/>
+<text x="945" y="380" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Plots: ROC, PR, confusion,</text>
+<text x="945" y="399" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">calibration, learning curve,</text>
+<text x="945" y="418" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">threshold value, importance</text>
+<rect x="1265" y="125" width="295" height="385" rx="10" fill="#ffffff" stroke="#2a78b8" stroke-width="2"/>
+<path d="M1265,135 a10,10 0 0 1 10,-10 h275 a10,10 0 0 1 10,10 v32 h-295 z" fill="#2a78b8"/>
+<circle cx="1285" cy="146" r="12" fill="#ffffff"/>
+<text x="1285" y="151" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#2a78b8" text-anchor="middle">5</text>
+<text x="1305" y="152" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Artefact store</text>
+<text x="1277" y="187" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">artefacts/ + src/tnr/registry.py</text>
+<circle cx="1281" cy="205" r="2.5" fill="#2a78b8"/>
+<text x="1290" y="209" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">models/</text>
+<text x="1290" y="228" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">tnr_&lt;model&gt;_v&lt;run_id&gt;.joblib</text>
+<text x="1290" y="247" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">tnr_&lt;model&gt;_v&lt;run_id&gt;.json</text>
+<text x="1290" y="266" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">(metrics, params, data MD5,</text>
+<text x="1290" y="285" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">lib versions, threshold)</text>
+<circle cx="1281" cy="300" r="2.5" fill="#2a78b8"/>
+<text x="1290" y="304" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">registry.json: production pointer</text>
+<circle cx="1281" cy="319" r="2.5" fill="#2a78b8"/>
+<text x="1290" y="323" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">reference_profile.json</text>
+<text x="1290" y="342" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">(drift baseline)</text>
+<circle cx="1281" cy="357" r="2.5" fill="#2a78b8"/>
+<text x="1290" y="361" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">experiments/</text>
+<text x="1290" y="380" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">experiment_log.csv / .jsonl</text>
+<text x="1290" y="399" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">search results, CV folds</text>
+<circle cx="1281" cy="414" r="2.5" fill="#2a78b8"/>
+<text x="1290" y="418" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">reports/figures/*.png</text>
+<path d="M255,325 L283,325" fill="none" stroke="#2a78b8" stroke-width="2" marker-end="url(#a-blue)"/>
+<path d="M540,325 L568,325" fill="none" stroke="#2a78b8" stroke-width="2" marker-end="url(#a-blue)"/>
+<path d="M1235,325 L1263,325" fill="none" stroke="#2a78b8" stroke-width="2" marker-end="url(#a-blue)"/>
+<path d="M890,295 L918,295" fill="none" stroke="#2a78b8" stroke-width="2" marker-end="url(#a-blue)"/>
+<path d="M918,355 L892,355" fill="none" stroke="#2a78b8" stroke-width="2" marker-end="url(#a-blue)"/>
+<rect x="890.1" y="271" width="29.8" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="905" y="283" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#2a78b8" text-anchor="middle">fit</text>
+<rect x="883.5" y="365" width="43.0" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="905" y="377" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#2a78b8" text-anchor="middle">score</text>
+<rect x="20" y="545" width="1560" height="345" rx="14" fill="#fdf4ea" stroke="#d9822b" stroke-width="1.5"/>
+<text x="38" y="568" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#d9822b" text-anchor="start">ONLINE  |  Serving and monitoring</text>
+<text x="318" y="568" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">run: uvicorn api.app:app</text>
+<rect x="40" y="615" width="215" height="255" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<path d="M40,625 a10,10 0 0 1 10,-10 h195 a10,10 0 0 1 10,10 v32 h-215 z" fill="#d9822b"/>
+<circle cx="60" cy="636" r="12" fill="#ffffff"/>
+<text x="60" y="641" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#d9822b" text-anchor="middle">6</text>
+<text x="80" y="642" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Client</text>
+<text x="52" y="677" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">station control / ops</text>
+<circle cx="56" cy="695" r="2.5" fill="#d9822b"/>
+<text x="65" y="699" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">POST /predict</text>
+<text x="65" y="718" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">1 to 5,000 stops (JSON)</text>
+<circle cx="56" cy="733" r="2.5" fill="#d9822b"/>
+<text x="65" y="737" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Swagger UI at /docs</text>
+<circle cx="56" cy="760" r="2.5" fill="#d9822b"/>
+<text x="65" y="764" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Receives per stop:</text>
+<text x="65" y="783" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">probability, 0 / 1 flag,</text>
+<text x="65" y="802" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">risk band, action</text>
+<rect x="285" y="615" width="395" height="255" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<path d="M285,625 a10,10 0 0 1 10,-10 h375 a10,10 0 0 1 10,10 v32 h-395 z" fill="#d9822b"/>
+<circle cx="305" cy="636" r="12" fill="#ffffff"/>
+<text x="305" y="641" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#d9822b" text-anchor="middle">7</text>
+<text x="325" y="642" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">FastAPI service</text>
+<text x="297" y="677" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">api/app.py</text>
+<circle cx="301" cy="695" r="2.5" fill="#d9822b"/>
+<text x="310" y="699" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Pydantic validation (types, ranges,</text>
+<text x="310" y="718" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">months, days); invalid input -&gt; 422</text>
+<circle cx="301" cy="733" r="2.5" fill="#d9822b"/>
+<text x="310" y="737" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">data.clean(): same rules as training</text>
+<circle cx="301" cy="752" r="2.5" fill="#d9822b"/>
+<text x="310" y="756" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">pipeline.predict_proba() (production model)</text>
+<circle cx="301" cy="771" r="2.5" fill="#d9822b"/>
+<text x="310" y="775" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Threshold 0.59 -&gt; flag, HIGH / MEDIUM / LOW</text>
+<circle cx="301" cy="790" r="2.5" fill="#d9822b"/>
+<text x="310" y="794" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Endpoints: /health  /model-info  /predict</text>
+<text x="310" y="813" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">/monitoring/summary  /monitoring/drift</text>
+<rect x="710" y="615" width="230" height="255" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<path d="M710,625 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v32 h-230 z" fill="#d9822b"/>
+<circle cx="730" cy="636" r="12" fill="#ffffff"/>
+<text x="730" y="641" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#d9822b" text-anchor="middle">8</text>
+<text x="750" y="642" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Prediction log</text>
+<text x="722" y="677" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">logs/predictions.jsonl</text>
+<circle cx="726" cy="695" r="2.5" fill="#d9822b"/>
+<text x="735" y="699" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">one line per prediction:</text>
+<text x="735" y="718" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">request id, timestamp</text>
+<text x="735" y="737" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">model version</text>
+<text x="735" y="756" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">raw inputs</text>
+<text x="735" y="775" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">score + decision</text>
+<text x="735" y="794" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">latency (ms)</text>
+<rect x="970" y="615" width="330" height="255" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<path d="M970,625 a10,10 0 0 1 10,-10 h310 a10,10 0 0 1 10,10 v32 h-330 z" fill="#d9822b"/>
+<circle cx="990" cy="636" r="12" fill="#ffffff"/>
+<text x="990" y="641" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#d9822b" text-anchor="middle">9</text>
+<text x="1010" y="642" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Monitoring</text>
+<text x="982" y="677" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">src/tnr/monitoring.py</text>
+<circle cx="986" cy="695" r="2.5" fill="#d9822b"/>
+<text x="995" y="699" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">PSI per feature vs reference</text>
+<text x="995" y="718" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">OK &lt; 0.10 &lt; WARNING &lt; 0.25 &lt; ALERT</text>
+<circle cx="986" cy="733" r="2.5" fill="#d9822b"/>
+<text x="995" y="737" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Missing-rate jump &gt; 10 pts -&gt; ALERT</text>
+<circle cx="986" cy="752" r="2.5" fill="#d9822b"/>
+<text x="995" y="756" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Score drift, flag rate, latency p50/p95</text>
+<circle cx="986" cy="771" r="2.5" fill="#d9822b"/>
+<text x="995" y="775" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Live AP / recall once labels arrive</text>
+<circle cx="986" cy="790" r="2.5" fill="#d9822b"/>
+<text x="995" y="794" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Demo: scripts/simulate_traffic.py</text>
+<text x="995" y="813" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">normal vs storm traffic</text>
+<rect x="1330" y="615" width="230" height="255" rx="10" fill="#ffffff" stroke="#d9822b" stroke-width="2"/>
+<path d="M1330,625 a10,10 0 0 1 10,-10 h210 a10,10 0 0 1 10,10 v32 h-230 z" fill="#d9822b"/>
+<circle cx="1350" cy="636" r="12" fill="#ffffff"/>
+<text x="1350" y="641" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#d9822b" text-anchor="middle">10</text>
+<text x="1370" y="642" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="start">Response</text>
+<text x="1342" y="677" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start" font-style="italic">human in the loop</text>
+<circle cx="1346" cy="695" r="2.5" fill="#d9822b"/>
+<text x="1355" y="699" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Real shift (storm,</text>
+<text x="1355" y="718" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">event): add staff</text>
+<circle cx="1346" cy="733" r="2.5" fill="#d9822b"/>
+<text x="1355" y="737" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Feed fault: fix the</text>
+<text x="1355" y="756" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">data pipeline</text>
+<circle cx="1346" cy="771" r="2.5" fill="#d9822b"/>
+<text x="1355" y="775" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1f2933" text-anchor="start">Persistent drift:</text>
+<text x="1355" y="794" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">retrain + promote</text>
+<path d="M255,740 L283,740" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#a-orange)"/>
+<path d="M283,780 L257,780" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#a-orange)"/>
+<rect x="243.0" y="717" width="52.0" height="18" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="269" y="728" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#d9822b" text-anchor="middle">request</text>
+<rect x="240.0" y="788" width="58.0" height="18" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="269" y="799" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="10" font-weight="bold" fill="#d9822b" text-anchor="middle">response</text>
+<path d="M680,765 L708,765" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#a-orange)"/>
+<path d="M940,765 L968,765" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#a-orange)"/>
+<path d="M1300,765 L1328,765" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#a-orange)"/>
+<path d="M1300,510 L1300,528 L482,528 L482,613" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#a-green)"/>
+<rect x="723.3" y="520" width="333.4" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="890" y="532" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#2e8b57" text-anchor="middle">load production model + threshold (registry.json)</text>
+<path d="M1285,510 L1285,613" fill="none" stroke="#2e8b57" stroke-width="2.2" marker-end="url(#a-green)"/>
+<rect x="1143.9" y="583" width="122.2" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1205" y="595" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#2e8b57" text-anchor="middle">reference profile</text>
+<path d="M1560,675 L1590,675 L1590,100 L1077,100 L1077,123" fill="none" stroke="#c0392b" stroke-width="2.2" stroke-dasharray="7,5" marker-end="url(#a-red)"/>
+<rect x="1140.3" y="92" width="399.4" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="1340" y="104" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" fill="#c0392b" text-anchor="middle">retrain loop: python -m tnr.train, then promote in registry</text>
+<rect x="20" y="910" width="1560" height="150" rx="14" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="38" y="933" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" fill="#6b7280" text-anchor="start">CROSS-CUTTING  |  reproducibility and quality</text>
+<rect x="40" y="945" width="370" height="100" rx="7" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+<text x="50" y="964" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#6b7280" text-anchor="start">src/tnr/config.py</text>
+<text x="50" y="982" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">single source of truth: paths, seed 42,</text>
+<text x="50" y="998" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">feature lists, business assumptions,</text>
+<text x="50" y="1014" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">PSI and missing-rate thresholds</text>
+<rect x="420" y="945" width="370" height="100" rx="7" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+<text x="430" y="964" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#6b7280" text-anchor="start">tests/ (pytest, 21 tests)</text>
+<text x="430" y="982" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">schema and dtype checks, cleaning rules,</text>
+<text x="430" y="998" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">feature and imputation assertions,</text>
+<text x="430" y="1014" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">model output shape, API contract</text>
+<rect x="800" y="945" width="370" height="100" rx="7" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+<text x="810" y="964" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#6b7280" text-anchor="start">notebooks/TNR_pipeline.ipynb</text>
+<text x="810" y="982" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">narrative for Tasks 1 to 5; imports src/tnr,</text>
+<text x="810" y="998" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">so notebook, CLI, tests and API run</text>
+<text x="810" y="1014" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">exactly the same code</text>
+<rect x="1180" y="945" width="370" height="100" rx="7" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+<text x="1190" y="964" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#6b7280" text-anchor="start">requirements.txt + pyproject.toml</text>
+<text x="1190" y="982" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">pinned library versions so saved</text>
+<text x="1190" y="998" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">artefacts reload identically;</text>
+<text x="1190" y="1014" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#1f2933" text-anchor="start">pip install -e . for the tnr package</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiZjE4YTE1Ny0wZGE2LTQwZTMtOWU0My03MzJjNjI3YzE5YjMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAKfCS7tY95eYoZD5kFF3MUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3NGQyNWRiMC1jZTM0LTQwMDMtOWI4ZS00NzRjZmI3Yzk5ZDRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoq1e7XW1yzLsQeiMmpVgM4AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg6AdtvnJ5cAaAlX8AfyHppb3z1jmPKEia24MRe4eF4z+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNHgQ7V45VY8vZR9cifLWR8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICCtn8dXYQD74neExzf5VAKcL3M0euJ0y7kQitVo/Us4ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GY8JZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmJmMThhMTU3LTBkYTYtNDBlMy05ZTQzLTczMmM2MjdjMTliMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjM4MWMzMjRiLTVkNmYtNDExNy04ZDc3LWExNTMzODY2NTE1NnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDoB22+cnlwBoCVfwB/IemlvfPWOY8oSJrbgxF7h4XjP6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggVlbrM73KR9VYE94XlADsIDHUE21CuUkKDTDWPkeBto6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggBK2qg8Rm1vQ1KcTZJcO9w4kab965UBFDZO/V08JQzkZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLJ/ejC2vTIQkTZDT3guYI1a5AaGgKiblgyPbW2xjW8drUyaXawW7thBUBfnPajdMi0/rm6zIa2VLMuD7Xr3PqQ=</c2pa:manifest></metadata></svg>
