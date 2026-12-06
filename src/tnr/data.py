@@ -130,7 +130,7 @@ def inconsistency_report(df: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # Cleaning (Task 1v): consistency fixes and outlier handling on raw values
 # ---------------------------------------------------------------------------
-def clean(df: pd.DataFrame, return_log: bool = False):
+def clean(df: pd.DataFrame, return_log: bool = False, drop_duplicates: bool = True):
     """Apply deterministic, row-level cleaning rules.
 
     These rules do not learn anything from the data, so applying them before the
@@ -143,6 +143,9 @@ def clean(df: pd.DataFrame, return_log: bool = False):
        with the midpoint of temp_min and temp_max (outlier handling).
     4. Remove exact duplicate rows (none found, kept as a safeguard).
     5. Cast the target to int (0/1) for scikit-learn.
+
+    The API calls this with drop_duplicates=False: when scoring, every request
+    row must get its own prediction, even if two rows happen to be identical.
     """
     df = df.copy()
     log = []
@@ -164,9 +167,10 @@ def clean(df: pd.DataFrame, return_log: bool = False):
         log.append({"step": "fix corrupted temp", "rows_changed": int(bad.sum()),
                     "detail": "temp outside [temp_min, temp_max] set to their midpoint"})
 
-    n_before = len(df)
-    df = df.drop_duplicates()
-    log.append({"step": "drop duplicates", "rows_changed": n_before - len(df), "detail": "exact duplicates"})
+    if drop_duplicates:
+        n_before = len(df)
+        df = df.drop_duplicates()
+        log.append({"step": "drop duplicates", "rows_changed": n_before - len(df), "detail": "exact duplicates"})
 
     if config.TARGET in df.columns:
         df[config.TARGET] = df[config.TARGET].astype(int)

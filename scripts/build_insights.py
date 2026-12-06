@@ -20,7 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tnr import config, evaluate, registry  # noqa: E402
+from tnr import business, config, explain, fairness, registry  # noqa: E402
 from tnr.train import load_and_split  # noqa: E402
 
 OUT = config.ARTEFACTS_DIR / "insights.json"
@@ -65,10 +65,10 @@ def main():
     p_test = test_pred[f"{model}_test"].to_numpy()
 
     # --- stations: base rate, volume and recall under both alerting policies
-    floor_thr = evaluate.recall_floor_thresholds(y_train, oof[model], X_train["location"],
+    floor_thr = fairness.recall_floor_thresholds(y_train, oof[model], X_train["location"],
                                                  floor=0.20, cap=threshold)
-    deployed = evaluate.subgroup_report(y_test, p_test, threshold, X_test["location"]).set_index("group")
-    floored = evaluate.subgroup_report(y_test, p_test, X_test["location"].map(floor_thr).to_numpy(),
+    deployed = fairness.subgroup_report(y_test, p_test, threshold, X_test["location"]).set_index("group")
+    floored = fairness.subgroup_report(y_test, p_test, X_test["location"].map(floor_thr).to_numpy(),
                                        X_test["location"]).set_index("group")
     rates = full.groupby("location")["y"].agg(["size", "mean"])
     stations = []
@@ -87,14 +87,14 @@ def main():
     monthly = full.groupby("month")["y"].agg(["size", "mean"]).reindex(MONTHS)
 
     # --- threshold curve on out-of-fold training predictions (how 0.59 was chosen)
-    sweep = evaluate.threshold_sweep(y_train, oof[model])
+    sweep = business.threshold_sweep(y_train, oof[model])
     curve = [{"t": r(t, 2), "saving_per_1000": r(s / len(y_train) * 1000, 1), "precision": r(p),
               "recall": r(rc), "flag_rate": r(f)}
              for t, s, p, rc, f in zip(sweep["threshold"], sweep["net_saving_gbp"], sweep["precision"],
                                        sweep["recall"], sweep["flag_rate"])]
 
     # --- permutation importance on raw columns (business language, not one-hot columns)
-    imp = evaluate.permutation_importance_table(pipeline, X_test, y_test, n_repeats=3, sample=3000)
+    imp = explain.permutation_importance_table(pipeline, X_test, y_test, n_repeats=3, sample=3000)
     imp = imp[imp["importance_mean"] > 0.0005]
 
     # --- both models, for the comparison strip

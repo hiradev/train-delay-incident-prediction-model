@@ -31,11 +31,14 @@ def test_health(client):
 
 
 def test_predict_returns_one_result_per_record(client, records):
-    r = client.post("/predict", json={"records": records[:5]})
+    # the last record repeats the first: identical rows must still get one answer each
+    batch = records[:5] + [records[0]]
+    r = client.post("/predict", json={"records": batch})
     assert r.status_code == 200
     preds = r.json()["predictions"]
-    assert len(preds) == 5
+    assert len(preds) == 6
     assert all(0 <= p["probability"] <= 1 and p["prediction"] in (0, 1) for p in preds)
+    assert preds[0]["probability"] == preds[5]["probability"]
 
 
 def test_missing_dwell_time_is_accepted(client, records):

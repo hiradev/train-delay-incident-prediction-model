@@ -23,17 +23,16 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 from . import config
-from .features import FeatureEngineer, Winsorizer, build_preprocessor
+from .features import feature_steps
 
 
 def build_pipeline(model) -> Pipeline:
-    """Full end-to-end pipeline: raw (cleaned) rows in, probabilities out."""
-    return Pipeline([
-        ("engineer", FeatureEngineer()),
-        ("winsorise", Winsorizer()),
-        ("preprocess", build_preprocessor()),
-        ("model", model),
-    ])
+    """Full end-to-end pipeline: raw (cleaned) rows in, probabilities out.
+
+    The shared preprocessing steps come first, the classifier is the last
+    step, called "model" (hence the "model__" prefix in the search spaces).
+    """
+    return Pipeline(feature_steps() + [("model", model)])
 
 
 def get_candidates() -> dict:

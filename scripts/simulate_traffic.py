@@ -25,7 +25,6 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")  # no display needed when run as a script
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,8 +67,7 @@ def phase_report(name: str, df: pd.DataFrame, preds: pd.DataFrame, profile: dict
     return {
         "phase": name,
         "n_requests": int(len(df)),
-        "overall_status": ("ALERT" if (report["status"] == "ALERT").any()
-                           else "WARNING" if (report["status"] == "WARNING").any() else "OK"),
+        "overall_status": monitoring.overall_status(report),
         "features_alert": report.loc[report["status"] == "ALERT", "feature"].tolist(),
         "features_warning": report.loc[report["status"] == "WARNING", "feature"].tolist(),
         "mean_score": float(preds["probability"].mean()),
@@ -90,8 +88,6 @@ def main():
     args = parser.parse_args()
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    if not args.keep_log and config.PREDICTION_LOG.exists():
-        config.PREDICTION_LOG.unlink()  # start a fresh log for a clean demo
 
     holdout = pd.read_csv(config.EXPERIMENTS_DIR / "holdout_test_set.csv")
     normal = holdout.sample(args.n, random_state=1)
@@ -121,6 +117,10 @@ def main():
         client = client_cm.__enter__()
 
     try:
+        if not args.keep_log:
+            # start a fresh log for a clean demo; going through the API also clears
+            # the log of a remote server when --url is used
+            client.post("/demo/reset", json=None)
         info = client.get("/model-info").json()
         threshold = info["decision_threshold"]
         profile = monitoring.load_profile(config.MODELS_DIR / "reference_profile.json")

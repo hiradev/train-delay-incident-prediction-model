@@ -141,10 +141,20 @@ def build_preprocessor() -> ColumnTransformer:
     )
 
 
-def build_feature_pipeline() -> Pipeline:
-    """Feature engineering + outlier capping + preprocessing, without a model."""
-    return Pipeline([
+def feature_steps() -> list:
+    """The three preprocessing steps every model shares, in order.
+
+    engineer   -> new features, drop unused columns (stateless)
+    winsorise  -> cap outliers at training percentiles
+    preprocess -> impute, scale, one-hot encode
+    """
+    return [
         ("engineer", FeatureEngineer()),
         ("winsorise", Winsorizer()),
         ("preprocess", build_preprocessor()),
-    ])
+    ]
+
+
+def build_feature_pipeline() -> Pipeline:
+    """Feature engineering + outlier capping + preprocessing, without a model."""
+    return Pipeline(feature_steps())

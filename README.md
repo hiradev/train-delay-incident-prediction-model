@@ -9,18 +9,33 @@ This is an end-to-end, reproducible ML pipeline. It predicts whether a train cal
 ```
 tnr-msc/
 ├── data/raw/TNR_Data.csv          raw dataset (unchanged)
-├── src/tnr/                       reusable pipeline code (importable package)
-│   ├── config.py                  paths, seed, feature lists, business assumptions
-│   ├── data.py                    load, schema check, quality report, cleaning
-│   ├── features.py                FeatureEngineer, Winsorizer, preprocessing
-│   ├── models.py                  candidate pipelines + search spaces
-│   ├── train.py                   tuning, CV, threshold, artefacts, experiment log
-│   ├── evaluate.py                metrics, business impact, plots
-│   ├── monitoring.py              PSI drift, prediction log analysis
-│   └── registry.py                versioned model saving / loading
+├── src/tnr/                       the ML pipeline (importable package), one job per file
+│   ├── config.py                  paths, seed, feature lists, business assumptions, monitoring limits
+│   ├── data.py                    Task 1: load, fingerprint, schema check, quality report, cleaning
+│   ├── features.py                Task 3: FeatureEngineer, Winsorizer, imputation/encoding/scaling
+│   ├── models.py                  Task 4: the two candidate pipelines and their search spaces
+│   ├── tuning.py                  Task 4: hyperparameter search and stratified cross-validation
+│   ├── train.py                   Task 4: the training run, step by step (python -m tnr.train)
+│   ├── registry.py                Task 4: versioned models, production pointer, promote/rollback
+│   ├── experiment_log.py          Task 4: experiment log (csv + jsonl)
+│   ├── metrics.py                 Task 5: classification metrics
+│   ├── business.py                Task 5: £ cost model and the alert threshold
+│   ├── explain.py                 Task 5: permutation importance
+│   ├── fairness.py                Task 6: performance by station, recall floor
+│   ├── plots.py                   every chart in the report
+│   ├── evaluate.py                one import point for metrics/business/fairness/explain/plots
+│   ├── drift.py                   Task 5: reference profile, PSI, drift report
+│   ├── prediction_log.py          Task 5: read/write logs/predictions.jsonl, operational summary
+│   ├── simulation.py              storm traffic for the monitoring demo
+│   └── monitoring.py              one import point for drift/prediction_log/simulation
+├── api/                           FastAPI service (also serves the web app)
+│   ├── app.py                     creates the app and plugs in the routes
+│   ├── schemas.py                 request/response shapes = the serving-time input check
+│   ├── service.py                 the loaded model: prepare inputs, score, log
+│   ├── whatif.py                  the what-if curves for the web app
+│   └── routes/                    predictions.py, monitoring.py, webapp.py
+├── web/                           web app: index.html, styles.css, app.js (entry) + js/ modules
 ├── notebooks/TNR_pipeline.ipynb   narrative notebook, Tasks 1 to 5 in order
-├── api/app.py                     FastAPI service (also serves the web app)
-├── web/                           web app: index.html, styles.css, app.js, self-hosted Poppins and D3
 ├── scripts/simulate_traffic.py    monitoring demo (normal vs drifted traffic)
 ├── scripts/build_insights.py      precomputes the web app's chart data (artefacts/insights.json)
 ├── tests/                         pytest: schema, cleaning, features, model, API
@@ -31,6 +46,32 @@ tnr-msc/
 ├── reports/monitoring/            drift reports from the simulation
 └── logs/predictions.jsonl         API prediction log (created at runtime)
 ```
+
+## How the pieces fit together
+
+```
+TNR_Data.csv
+   │  data.py        load, check the 32 columns, clean (station codes, broken temperatures)
+   ▼
+train/test split (80/20, stratified, seeded)                          train.py step 1
+   │
+   ├─ for each model in models.py:                                    train.py step 2
+   │     tuning.tune                 grid or random search, scored on average precision
+   │     tuning.cross_validate_oof   5-fold CV, out-of-fold probabilities
+   │     business.best_threshold     alert level with the highest £ saving (on OOF, not test)
+   │     one look at the test set    metrics.py, business.py
+   │
+   ├─ select_model: best mean CV average precision                    train.py step 3
+   └─ save_run: registry.py, experiment_log.py, drift reference       train.py step 4
+                    │
+                    ▼
+api/service.py loads the production model ──► POST /predict ──► prediction_log.py
+                                                                      │
+                               GET /monitoring/drift ◄── drift.py ◄───┘
+```
+
+Every model is one scikit-learn Pipeline (features.feature_steps + the classifier),
+so the API runs exactly the steps that were cross-validated.
 
 ## Setup (Windows, Python 3.11 or newer)
 
@@ -49,10 +90,13 @@ macOS/Linux: use `source .venv/bin/activate` instead of the activate line.
 | Step | Command | Time |
 |---|---|---|
 | Train, tune, evaluate, save artefacts | `python -m tnr.train` | ~10 to 25 min |
-| Quick demo run (small search) | `python -m tnr.train --quick` | ~3 to 5 min |
+| Quick demo run (small search, production model unchanged) | `python -m tnr.train --quick` | ~3 to 5 min |
+| Quick run that also replaces the production model | `python -m tnr.train --quick --promote` | ~3 to 5 min |
+| List model versions | `python -m tnr.registry list` | seconds |
+| Promote or roll back a version | `python -m tnr.registry promote random_forest_v20261113_214534` | seconds |
 | Tests | `pytest` | ~1 min |
 | Notebook | `jupyter notebook notebooks/TNR_pipeline.ipynb` | few min (loads artefacts) |
-| Start the API | `uvicorn api.app:app --reload` | |
+| Start the API | `python -m uvicorn api.app:app --reload` | |
 | Monitoring demo | `python scripts/simulate_traffic.py` (add `--url http://127.0.0.1:8000` to hit the running server) | ~1 min |
 
 The notebook has `RUN_TRAINING = False` by default so it loads the artefacts of the last `python -m tnr.train` run. Set it to `True` to retrain inside the notebook.
@@ -112,12 +156,14 @@ Without the Blueprint: **New > Web Service**, runtime Python, build command `pip
 
 | Examiner asks... | Change |
 |---|---|
-| "Use a different threshold / cost" | edit the business assumptions at the bottom of `src/tnr/config.py`, rerun `python -m tnr.train --quick` |
+| "Use a different threshold / cost" | edit the business assumptions at the bottom of `src/tnr/config.py`, rerun `python -m tnr.train --quick --promote`, restart the API |
 | "Drop / add a feature" | edit `DROP_FEATURES`, `NUMERIC_FEATURES` or `CATEGORICAL_FEATURES` in `config.py` (add derived features in `FeatureEngineer.transform`) |
 | "Change the search space" | edit `get_candidates()` in `src/tnr/models.py` |
 | "Use 10 folds" | `CV_FOLDS = 10` in `config.py` |
 | "Add a model" | add an entry to `get_candidates()`, e.g. `HistGradientBoostingClassifier` |
-| "Promote the other model" | edit `"production"` in `artefacts/models/registry.json`, restart the API |
+| "Promote the other model" / "Roll back" | `python -m tnr.registry list`, then `python -m tnr.registry promote <version>`, restart the API |
+| "Where is the threshold chosen?" | `business.best_threshold`, called in `train.train_candidate` on out-of-fold predictions |
+| "How does the API check inputs?" | `api/schemas.py` (Pydantic ranges and allowed values), then `data.clean` as in training |
 
 ## Business assumptions
 

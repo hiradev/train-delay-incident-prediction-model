@@ -1,21 +1,21 @@
 """End-to-end training pipeline (Task 4).
 
 Run from the project root:
-    python -m tnr.train            full run (~10 to 20 min on a laptop)
-    python -m tnr.train --quick    smaller search, for a fast demo or smoke test
+    python -m tnr.train            full run (~10 to 20 min on a laptop), promotes the winner
+    python -m tnr.train --quick    smaller search for a fast demo; does NOT replace the
+                                   production model unless you add --promote
 
-Steps
-1. Load raw data, record its MD5 hash, validate the schema, clean it.
-2. Stratified 80/20 train/test split (test set is locked away until the end).
-3. Hyperparameter search for each candidate model on the training set.
-4. Stratified 5-fold cross-validation of each tuned model on the training set,
-   collecting out-of-fold (OOF) probabilities.
-5. Pick the business-optimal decision threshold from the OOF probabilities.
-6. Evaluate once on the hold-out test set.
-7. Select the production model by mean CV average precision (not by test score,
-   so the test set stays an unbiased final check).
-8. Save versioned artefacts, the monitoring reference profile, and append
-   everything to the experiment log.
+The run is a sequence of small steps, each a function below:
+
+    1. prepare_data       load, fingerprint, validate, clean, stratified 80/20 split
+    2. train_candidate    for each model: tune, cross-validate, pick threshold, test once
+    3. select_model       winner = highest mean CV average precision (never the test score)
+    4. save_run           versioned artefacts, registry, experiment log, monitoring profile
+
+The building blocks live in their own modules:
+    data.py (step 1), tuning.py (search + CV), business.py (threshold),
+    metrics.py (scores), registry.py and experiment_log.py (step 4),
+    drift.py (monitoring reference profile).
 """
 
 from __future__ import annotations
@@ -26,178 +26,144 @@ import platform
 import time
 from datetime import datetime
 
-import numpy as np
 import pandas as pd
 import sklearn
-from sklearn.base import clone
-from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, StratifiedKFold, train_test_split
+from sklearn.model_selection import train_test_split
 
-from . import config, data, evaluate, monitoring, registry
+from . import business, config, data, drift, experiment_log, registry
+from .metrics import classification_metrics
 from .models import get_baseline, get_candidates
+from .tuning import cross_validate_oof, tune
+
+# Older names kept so existing notebooks and scripts still work
+_space_to_text = experiment_log.space_to_text
+append_experiment_log = experiment_log.append
 
 
 def make_run_id() -> str:
+    """Timestamp used to version every artefact of one run, e.g. 20261113_214534."""
     return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
+# ---------------------------------------------------------------------------
+# Step 1: data
+# ---------------------------------------------------------------------------
 def load_and_split():
-    """Load, validate, clean and split. Also used by the notebook and tests."""
+    """Load, validate, clean and split. Also used by the notebook, tests and scripts.
+
+    The split is stratified (same incident rate in train and test) and seeded,
+    so every run gets exactly the same 20% hold-out test set.
+    """
     raw = data.load_raw()
     data.validate_schema(raw)
     df = data.clean(raw)
     X, y = data.split_xy(df)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=config.TEST_SIZE, stratify=y, random_state=config.RANDOM_STATE)
-    return X_train, X_test, y_train, y_test
+    return train_test_split(X, y, test_size=config.TEST_SIZE, stratify=y, random_state=config.RANDOM_STATE)
 
 
-def tune(spec: dict, X, y, quick: bool = False):
-    """GridSearchCV or RandomizedSearchCV, scored on average precision (PR AUC).
-
-    Average precision is used instead of accuracy or ROC AUC because the
-    positive class is rare (~15%) and the business cares about how precise the
-    alerts are at useful recall levels.
-    """
-    cv = StratifiedKFold(2 if quick else config.TUNING_CV_FOLDS, shuffle=True, random_state=config.RANDOM_STATE)
-    common = dict(scoring="average_precision", cv=cv, refit=True, n_jobs=1, return_train_score=True)
-    if spec["search"] == "grid":
-        search = GridSearchCV(spec["pipeline"], spec["space"], **common)
-    else:
-        search = RandomizedSearchCV(spec["pipeline"], spec["space"], n_iter=3 if quick else spec["n_iter"],
-                                    random_state=config.RANDOM_STATE, **common)
-    search.fit(X, y)
-    return search
-
-
-def cross_validate_oof(pipeline, X, y, folds: int = config.CV_FOLDS):
-    """Stratified k-fold CV returning per-fold metrics and out-of-fold probabilities.
-
-    Stratification keeps the ~15% incident rate identical in every fold, so fold
-    scores are comparable and no fold is left with too few incidents.
-    """
-    skf = StratifiedKFold(folds, shuffle=True, random_state=config.RANDOM_STATE)
-    oof = np.zeros(len(y))
-    fold_rows = []
-    for fold, (tr, va) in enumerate(skf.split(X, y), start=1):
-        model = clone(pipeline).fit(X.iloc[tr], y.iloc[tr])
-        oof[va] = model.predict_proba(X.iloc[va])[:, 1]
-        m = evaluate.classification_metrics(y.iloc[va], oof[va], 0.5)
-        m["fold"] = fold
-        fold_rows.append(m)
-    folds_df = pd.DataFrame(fold_rows)
-    summary = {}
-    for col in ["accuracy", "precision", "recall", "f1", "roc_auc", "avg_precision", "brier"]:
-        summary[f"{col}_mean"] = float(folds_df[col].mean())
-        summary[f"{col}_std"] = float(folds_df[col].std())
-    return folds_df, summary, oof
-
-
-def _space_to_text(space: dict) -> dict:
-    """Make the search space JSON serialisable (scipy distributions -> text)."""
-    out = {}
-    for k, v in space.items():
-        if hasattr(v, "dist"):
-            out[k] = f"{v.dist.name}{tuple(v.args)}"
-        else:
-            out[k] = [str(x) if x is None else x for x in v]
-    return out
-
-
-def append_experiment_log(record: dict):
-    config.EXPERIMENTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(config.EXPERIMENTS_DIR / "experiment_log.jsonl", "a") as f:
-        f.write(json.dumps(record, default=str) + "\n")
-    flat = {k: v for k, v in record.items() if not isinstance(v, (dict, list))}
-    flat.update({f"cv_{k}": v for k, v in record["cv_metrics"].items()})
-    flat.update({f"test_{k}": v for k, v in record["test_metrics"].items()})
-    flat["best_params"] = json.dumps(record["best_params"], default=str)
-    csv_path = config.EXPERIMENTS_DIR / "experiment_log.csv"
-    pd.DataFrame([flat]).to_csv(csv_path, mode="a", header=not csv_path.exists(), index=False)
-
-
-def run_training(quick: bool = False, verbose: bool = True) -> dict:
-    run_id = make_run_id()
-    say = print if verbose else (lambda *a, **k: None)
-    say(f"Run {run_id}  quick={quick}")
-
+def prepare_data():
+    """Step 1: returns X_train, X_test, y_train, y_test and the data file's MD5 fingerprint."""
     data_hash = data.file_md5(config.DATA_RAW)
     X_train, X_test, y_train, y_test = load_and_split()
-    say(f"Train {X_train.shape}, test {X_test.shape}, incident rate {y_train.mean():.3f}")
-
     config.EXPERIMENTS_DIR.mkdir(parents=True, exist_ok=True)
-    X_test.assign(**{config.TARGET: y_test}).to_csv(
-        config.EXPERIMENTS_DIR / "holdout_test_set.csv", index=False)
+    # saved so the monitoring demo can replay unseen stops
+    X_test.assign(**{config.TARGET: y_test}).to_csv(config.EXPERIMENTS_DIR / "holdout_test_set.csv", index=False)
+    return X_train, X_test, y_train, y_test, data_hash
 
-    # Baseline for context: every real model must beat this
-    _, baseline_cv, _ = cross_validate_oof(get_baseline(), X_train, y_train)
-    say(f"Baseline CV average precision {baseline_cv['avg_precision_mean']:.3f}")
 
-    results = {}
-    predictions = {"y_test": y_test.to_numpy()}
-    for name, spec in get_candidates().items():
-        t0 = time.time()
-        say(f"\n[{name}] {spec['search']} search ...")
-        search = tune(spec, X_train, y_train, quick=quick)
-        pd.DataFrame(search.cv_results_).to_csv(
-            config.EXPERIMENTS_DIR / f"{run_id}_{name}_search_results.csv", index=False)
-        say(f"  best tuning AP {search.best_score_:.4f} with {search.best_params_}")
+# ---------------------------------------------------------------------------
+# Step 2: one candidate model
+# ---------------------------------------------------------------------------
+def train_candidate(name: str, spec: dict, split, run_id: str, quick: bool, say=print) -> dict:
+    """Tune, cross-validate, choose the alert threshold and test one model."""
+    X_train, X_test, y_train, y_test = split
+    t0 = time.time()
 
-        say(f"  {config.CV_FOLDS}-fold stratified CV ...")
-        folds_df, cv_summary, oof = cross_validate_oof(search.best_estimator_, X_train, y_train,
-                                                       folds=3 if quick else config.CV_FOLDS)
-        folds_df.to_csv(config.EXPERIMENTS_DIR / f"{run_id}_{name}_cv_folds.csv", index=False)
-        threshold = evaluate.best_threshold(y_train, oof)
+    say(f"\n[{name}] {spec['search']} search ...")
+    search = tune(spec, X_train, y_train, quick=quick)
+    pd.DataFrame(search.cv_results_).to_csv(config.EXPERIMENTS_DIR / f"{run_id}_{name}_search_results.csv",
+                                            index=False)
+    say(f"  best tuning AP {search.best_score_:.4f} with {search.best_params_}")
 
-        best = search.best_estimator_  # refit=True: already trained on the full training set
-        proba_test = best.predict_proba(X_test)[:, 1]
-        test_default = evaluate.classification_metrics(y_test, proba_test, 0.5)
-        test_tuned = evaluate.classification_metrics(y_test, proba_test, threshold)
-        business = evaluate.business_impact(y_test, proba_test, threshold)
-        predictions[f"{name}_test"] = proba_test
+    folds = 3 if quick else config.CV_FOLDS
+    say(f"  {folds}-fold stratified CV ...")
+    folds_df, cv_summary, oof = cross_validate_oof(search.best_estimator_, X_train, y_train, folds=folds)
+    folds_df.to_csv(config.EXPERIMENTS_DIR / f"{run_id}_{name}_cv_folds.csv", index=False)
 
-        results[name] = {
-            "pipeline": best, "search": search, "cv_summary": cv_summary, "cv_folds": folds_df,
-            "threshold": threshold, "test_default": test_default, "test_tuned": test_tuned,
-            "business": business, "oof": oof, "proba_test": proba_test,
-            "search_results": pd.DataFrame(search.cv_results_), "best_params": search.best_params_,
-            "duration_s": round(time.time() - t0, 1),
-        }
-        say(f"  CV AP {cv_summary['avg_precision_mean']:.4f} +/- {cv_summary['avg_precision_std']:.4f} | "
-            f"test AP {test_tuned['avg_precision']:.4f} | threshold {threshold:.2f} | "
-            f"saving/1000 stops £{business['saving_per_1000_stops_gbp']:.0f}")
+    # Alert threshold from out-of-fold predictions: the test set is not used for any choice
+    threshold = business.best_threshold(y_train, oof)
 
-    # Model selection on cross-validation, not on the test set
-    chosen = max(results, key=lambda n: results[n]["cv_summary"]["avg_precision_mean"])
-    say(f"\nSelected for deployment: {chosen}")
+    # The one and only look at the test set
+    best = search.best_estimator_  # refit=True: already trained on the full training set
+    proba_test = best.predict_proba(X_test)[:, 1]
+    result = {
+        "pipeline": best, "search": search, "cv_summary": cv_summary, "cv_folds": folds_df,
+        "threshold": threshold,
+        "test_default": classification_metrics(y_test, proba_test, 0.5),
+        "test_tuned": classification_metrics(y_test, proba_test, threshold),
+        "business": business.business_impact(y_test, proba_test, threshold),
+        "oof": oof, "proba_test": proba_test,
+        "search_results": pd.DataFrame(search.cv_results_), "best_params": search.best_params_,
+        "duration_s": round(time.time() - t0, 1),
+    }
+    say(f"  CV AP {cv_summary['avg_precision_mean']:.4f} +/- {cv_summary['avg_precision_std']:.4f} | "
+        f"test AP {result['test_tuned']['avg_precision']:.4f} | threshold {threshold:.2f} | "
+        f"saving/1000 stops £{result['business']['saving_per_1000_stops_gbp']:.0f}")
+    return result
 
-    # Save artefacts, log experiments, build monitoring reference
+
+# ---------------------------------------------------------------------------
+# Step 3: model selection
+# ---------------------------------------------------------------------------
+def select_model(results: dict) -> str:
+    """Pick the model with the best mean cross-validated average precision.
+
+    Selecting on CV rather than on the test score keeps the test set an
+    unbiased final check.
+    """
+    return max(results, key=lambda n: results[n]["cv_summary"]["avg_precision_mean"])
+
+
+# ---------------------------------------------------------------------------
+# Step 4: saving
+# ---------------------------------------------------------------------------
+def build_metadata(name: str, r: dict, run_id: str, chosen: str, data_hash: str, split) -> dict:
+    """Everything needed to reproduce, audit or explain one saved model."""
+    X_train, X_test, _, _ = split
+    spec = get_candidates()[name]
+    return {
+        "version": f"{name}_v{run_id}", "model_name": name, "run_id": run_id,
+        "created_at": datetime.now().isoformat(timespec="seconds"),
+        "is_production": name == chosen,
+        "data_file": config.DATA_RAW.name, "data_md5": data_hash,
+        "n_train": int(len(X_train)), "n_test": int(len(X_test)),
+        "random_state": config.RANDOM_STATE,
+        "python": platform.python_version(), "sklearn": sklearn.__version__,
+        "search_type": spec["search"], "search_space": experiment_log.space_to_text(spec["space"]),
+        "best_params": r["search"].best_params_,
+        "tuning_best_avg_precision": float(r["search"].best_score_),
+        "cv_metrics": r["cv_summary"], "decision_threshold": r["threshold"],
+        "test_metrics": r["test_tuned"], "test_metrics_at_0.5": r["test_default"],
+        "business_test": r["business"],
+        "business_assumptions": {
+            "cost_per_delay_minute": config.COST_PER_DELAY_MINUTE,
+            "avg_delay_minutes_per_incident": config.AVG_DELAY_MINUTES_PER_INCIDENT,
+            "mitigation_cost": config.MITIGATION_COST,
+            "mitigation_effectiveness": config.MITIGATION_EFFECTIVENESS},
+        "input_columns": config.INPUT_COLUMNS,
+    }
+
+
+def save_run(results: dict, chosen: str, run_id: str, data_hash: str, split, quick: bool, promote: bool):
+    """Save every model, register it, log the experiment and (if promoted) the monitoring profile."""
+    X_train, _, y_train, y_test = split
     for name, r in results.items():
-        version = f"{name}_v{run_id}"
-        metadata = {
-            "version": version, "model_name": name, "run_id": run_id,
-            "created_at": datetime.now().isoformat(timespec="seconds"),
-            "is_production": name == chosen,
-            "data_file": config.DATA_RAW.name, "data_md5": data_hash,
-            "n_train": int(len(X_train)), "n_test": int(len(X_test)),
-            "random_state": config.RANDOM_STATE,
-            "python": platform.python_version(), "sklearn": sklearn.__version__,
-            "search_type": get_candidates()[name]["search"],
-            "search_space": _space_to_text(get_candidates()[name]["space"]),
-            "best_params": r["search"].best_params_,
-            "tuning_best_avg_precision": float(r["search"].best_score_),
-            "cv_metrics": r["cv_summary"], "decision_threshold": r["threshold"],
-            "test_metrics": r["test_tuned"], "test_metrics_at_0.5": r["test_default"],
-            "business_test": r["business"],
-            "business_assumptions": {
-                "cost_per_delay_minute": config.COST_PER_DELAY_MINUTE,
-                "avg_delay_minutes_per_incident": config.AVG_DELAY_MINUTES_PER_INCIDENT,
-                "mitigation_cost": config.MITIGATION_COST,
-                "mitigation_effectiveness": config.MITIGATION_EFFECTIVENESS},
-            "input_columns": config.INPUT_COLUMNS,
-        }
+        metadata = build_metadata(name, r, run_id, chosen, data_hash, split)
+        if not promote:
+            metadata["is_production"] = False
         registry.save_model(r["pipeline"], metadata)
-        registry.register(metadata, promote=(name == chosen))
-        append_experiment_log({
+        registry.register(metadata, promote=promote and name == chosen)
+        experiment_log.append({
             "run_id": run_id, "timestamp": metadata["created_at"], "model": name, "quick": quick,
             "search_type": metadata["search_type"], "search_space": metadata["search_space"],
             "n_candidates": len(r["search"].cv_results_["params"]),
@@ -208,13 +174,46 @@ def run_training(quick: bool = False, verbose: bool = True) -> dict:
             "sklearn": sklearn.__version__,
         })
 
-    profile = monitoring.build_reference_profile(X_train, results[chosen]["oof"], results[chosen]["threshold"])
-    monitoring.save_profile(profile, config.MODELS_DIR / "reference_profile.json")
-    pd.DataFrame(predictions).to_csv(config.EXPERIMENTS_DIR / f"{run_id}_test_predictions.csv", index=False)
+    # The monitoring reference describes the production model, so it only changes on promotion
+    if promote:
+        profile = drift.build_reference_profile(X_train, results[chosen]["oof"], results[chosen]["threshold"])
+        drift.save_profile(profile, config.MODELS_DIR / "reference_profile.json")
+
+    pd.DataFrame({"y_test": y_test.to_numpy(), **{f"{n}_test": r["proba_test"] for n, r in results.items()}}).to_csv(
+        config.EXPERIMENTS_DIR / f"{run_id}_test_predictions.csv", index=False)
     pd.DataFrame({"y": y_train.to_numpy(), **{n: r["oof"] for n, r in results.items()}}).to_csv(
         config.EXPERIMENTS_DIR / f"{run_id}_oof_predictions.csv", index=False)
 
-    say(f"Artefacts saved to {config.MODELS_DIR}")
+
+# ---------------------------------------------------------------------------
+# The whole run
+# ---------------------------------------------------------------------------
+def run_training(quick: bool = False, verbose: bool = True, promote: bool | None = None) -> dict:
+    """Run steps 1 to 4. `promote` defaults to True for a full run and False for --quick."""
+    promote = (not quick) if promote is None else promote
+    run_id = make_run_id()
+    say = print if verbose else (lambda *a, **k: None)
+    say(f"Run {run_id}  quick={quick}  promote={promote}")
+
+    X_train, X_test, y_train, y_test, data_hash = prepare_data()
+    split = (X_train, X_test, y_train, y_test)
+    say(f"Train {X_train.shape}, test {X_test.shape}, incident rate {y_train.mean():.3f}")
+
+    # Baseline for context: every real model must beat this
+    _, baseline_cv, _ = cross_validate_oof(get_baseline(), X_train, y_train)
+    say(f"Baseline CV average precision {baseline_cv['avg_precision_mean']:.3f}")
+
+    results = {name: train_candidate(name, spec, split, run_id, quick, say)
+               for name, spec in get_candidates().items()}
+
+    chosen = select_model(results)
+    say(f"\nSelected for deployment: {chosen}")
+    save_run(results, chosen, run_id, data_hash, split, quick, promote)
+    if promote:
+        say(f"Artefacts saved to {config.MODELS_DIR}; production model is now {chosen}_v{run_id}")
+    else:
+        say(f"Artefacts saved to {config.MODELS_DIR}; production model unchanged "
+            f"(promote with: python -m tnr.registry promote {chosen}_v{run_id})")
     return {"run_id": run_id, "chosen": chosen, "results": results, "baseline_cv": baseline_cv,
             "X_train": X_train, "X_test": X_test, "y_train": y_train, "y_test": y_test}
 
@@ -251,6 +250,8 @@ def load_latest_run(run_id: str | None = None) -> dict:
             "business": meta["business_test"],
             "oof": oof[name].to_numpy(), "proba_test": test[f"{name}_test"].to_numpy(),
         }
+    if chosen is None:  # a run that was never promoted: fall back to the CV winner
+        chosen = max(results, key=lambda n: results[n]["cv_summary"]["avg_precision_mean"])
     _, baseline_cv, _ = cross_validate_oof(get_baseline(), X_train, y_train)
     return {"run_id": run_id, "chosen": chosen, "results": results, "baseline_cv": baseline_cv,
             "X_train": X_train, "X_test": X_test, "y_train": y_train, "y_test": y_test}
@@ -259,8 +260,10 @@ def load_latest_run(run_id: str | None = None) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="Train TNR incident prediction models")
     parser.add_argument("--quick", action="store_true", help="small search for a fast demo")
+    parser.add_argument("--promote", action="store_true",
+                        help="with --quick: also make the winner the production model")
     args = parser.parse_args()
-    run_training(quick=args.quick)
+    run_training(quick=args.quick, promote=True if args.promote else None)
 
 
 if __name__ == "__main__":
